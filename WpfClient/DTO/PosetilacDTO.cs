@@ -10,6 +10,10 @@ public class PosetilacDTO : INotifyPropertyChanged
     protected virtual void OnPropertyChanged(string name)
     {
         PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+        if (name != nameof(JeValidan))
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(nameof(JeValidan)));
+        }
     }
 
     private int _id;
@@ -68,6 +72,62 @@ public class PosetilacDTO : INotifyPropertyChanged
         }
     }
 
+    private DateTime? _datumRodjenja;
+    public DateTime? DatumRodjenja
+    {
+        get { return _datumRodjenja; }
+        set
+        {
+            if (value != _datumRodjenja)
+            {
+                _datumRodjenja = value;
+                OnPropertyChanged(nameof(DatumRodjenja));
+            }
+        }
+    }
+
+    private string _kontaktTelefon = string.Empty;
+    public string KontaktTelefon
+    {
+        get { return _kontaktTelefon; }
+        set
+        {
+            if (value != _kontaktTelefon)
+            {
+                _kontaktTelefon = value;
+                OnPropertyChanged(nameof(KontaktTelefon));
+            }
+        }
+    }
+
+    private string _email = string.Empty;
+    public string Email
+    {
+        get { return _email; }
+        set
+        {
+            if (value != _email)
+            {
+                _email = value;
+                OnPropertyChanged(nameof(Email));
+            }
+        }
+    }
+
+    private int _trenutnaGodinaClanstva = 1;
+    public int TrenutnaGodinaClanstva
+    {
+        get { return _trenutnaGodinaClanstva; }
+        set
+        {
+            if (value != _trenutnaGodinaClanstva)
+            {
+                _trenutnaGodinaClanstva = value;
+                OnPropertyChanged(nameof(TrenutnaGodinaClanstva));
+            }
+        }
+    }
+
     private int _adresaId;
     public int AdresaId
     {
@@ -110,6 +170,23 @@ public class PosetilacDTO : INotifyPropertyChanged
         }
     }
 
+    // Forma je validna kad su sva polja ispravno popunjena (koristi se za dugme "Potvrdi").
+    public bool JeValidan
+    {
+        get
+        {
+            return !string.IsNullOrWhiteSpace(BrojClanskeKarte)
+                && !string.IsNullOrWhiteSpace(Ime)
+                && !string.IsNullOrWhiteSpace(Prezime)
+                && !string.IsNullOrWhiteSpace(KontaktTelefon)
+                && !string.IsNullOrWhiteSpace(Email)
+                && Email.Contains('@')
+                && DatumRodjenja.HasValue
+                && DatumRodjenja.Value <= DateTime.Today
+                && AdresaId > 0;
+        }
+    }
+
     public PosetilacDTO()
     {
     }
@@ -120,8 +197,29 @@ public class PosetilacDTO : INotifyPropertyChanged
         BrojClanskeKarte = posetilac.BrojClanskeKarte;
         Ime = posetilac.Ime;
         Prezime = posetilac.Prezime;
+        DatumRodjenja = posetilac.DatumRodjenja;
+        KontaktTelefon = posetilac.KontaktTelefon;
+        Email = posetilac.Email;
+        TrenutnaGodinaClanstva = posetilac.TrenutnaGodinaClanstva;
         AdresaId = posetilac.AdresaId;
         AdresaTekst = adresaTekst;
         Status = posetilac.Status;
+    }
+
+    // Pretvaranje DTO-a nazad u model prije poziva servisa (Vežbe 5).
+    public Posetilac ToModel()
+    {
+        Posetilac posetilac = new Posetilac();
+        posetilac.Id = Id;
+        posetilac.BrojClanskeKarte = BrojClanskeKarte;
+        posetilac.Ime = Ime;
+        posetilac.Prezime = Prezime;
+        posetilac.DatumRodjenja = DatumRodjenja ?? DateTime.Today;
+        posetilac.KontaktTelefon = KontaktTelefon;
+        posetilac.Email = Email;
+        posetilac.TrenutnaGodinaClanstva = TrenutnaGodinaClanstva;
+        posetilac.AdresaId = AdresaId;
+        posetilac.Status = Status;
+        return posetilac;
     }
 }

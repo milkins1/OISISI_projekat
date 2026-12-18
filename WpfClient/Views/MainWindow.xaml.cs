@@ -22,6 +22,7 @@ public partial class MainWindow : Window
     private readonly StatusBarView _statusBar;
     private readonly MenuBarView _menuBar;
     private readonly TabControl _tabovi;
+    private readonly PosetilacController _posetilacController;
 
     public MainWindow()
     {
@@ -37,8 +38,8 @@ public partial class MainWindow : Window
         _posetilacService = new PosetilacService(posetilacDao, kupovinaDao);
         _adresaService = new AdresaService(adresaDao, autorDao, posetilacDao);
 
-        PosetilacController posetilacController = new PosetilacController(_posetilacService, _adresaService);
-        _posetiociView = new PosetiociView(posetilacController);
+        _posetilacController = new PosetilacController(_posetilacService, _adresaService);
+        _posetiociView = new PosetiociView(_posetilacController);
         PosetiociTabelaPlaceholder.Content = _posetiociView;
 
         _tabovi = (TabControl)PosetiociTab.Parent;
@@ -54,11 +55,26 @@ public partial class MainWindow : Window
         MenuPlaceholder.Content = _menuBar;
 
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Close, Zatvori_Executed));
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.New, Dodaj_Executed));
     }
 
     private void Zatvori_Executed(object sender, ExecutedRoutedEventArgs e)
     {
         Close();
+    }
+
+    private void Dodaj_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        if (_tabovi.SelectedIndex == 0)
+        {
+            DodajPosetiocaWindow dijalog = new DodajPosetiocaWindow(_posetilacController);
+            dijalog.Owner = this;
+            dijalog.ShowDialog();
+        }
+        else
+        {
+            MessageBox.Show("Dodavanje za ovaj tab još nije implementirano.", "Dodavanje");
+        }
     }
 
     private void OtvoriEntitet(int indeks)

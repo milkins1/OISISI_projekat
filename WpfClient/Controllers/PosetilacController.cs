@@ -1,5 +1,5 @@
 ﻿using System.Collections.ObjectModel;
-using Oisisi.Core.DAO;
+using Oisisi.Core.Models;
 using Oisisi.Core.Services;
 using Oisisi.WpfClient.DTO;
 
@@ -28,5 +28,21 @@ public class PosetilacController
             string tekst = adresa == null ? "" : $"{adresa.Ulica} {adresa.Broj}, {adresa.Grad}";
             Posetioci.Add(new PosetilacDTO(p, tekst));
         }
+    }
+
+    public List<Adresa> SveAdrese()
+    {
+        return _adresaService.GetAll();
+    }
+
+    // Vraća poruku greške ili null ako je posetilac uspješno dodat.
+    public string? Dodaj(PosetilacDTO dto)
+    {
+        string? greska = _posetilacService.Add(dto.ToModel());
+        if (greska == null)
+        {
+            Ucitaj();
+        }
+        return greska;
     }
 }
