@@ -20,6 +20,8 @@ public partial class MainWindow : Window
     private readonly AdresaService _adresaService;
     private readonly PosetiociView _posetiociView;
     private readonly StatusBarView _statusBar;
+    private readonly MenuBarView _menuBar;
+    private readonly TabControl _tabovi;
 
     public MainWindow()
     {
@@ -39,12 +41,41 @@ public partial class MainWindow : Window
         _posetiociView = new PosetiociView(posetilacController);
         PosetiociTabelaPlaceholder.Content = _posetiociView;
 
+        _tabovi = (TabControl)PosetiociTab.Parent;
+        _tabovi.SelectionChanged += Tabovi_SelectionChanged;
+
         _statusBar = new StatusBarView();
         StatusBarPlaceholder.Content = _statusBar;
         _statusBar.PostaviTab("Posetioci");
 
-        TabControl tabovi = (TabControl)PosetiociTab.Parent;
-        tabovi.SelectionChanged += Tabovi_SelectionChanged;
+        _menuBar = new MenuBarView();
+        _menuBar.OtvoriEntitet += OtvoriEntitet;
+        _menuBar.OtvoriAbout += OtvoriAbout;
+        MenuPlaceholder.Content = _menuBar;
+
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Close, Zatvori_Executed));
+    }
+
+    private void Zatvori_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        Close();
+    }
+
+    private void OtvoriEntitet(int indeks)
+    {
+        if (indeks < 3)
+        {
+            _tabovi.SelectedIndex = indeks;
+        }
+        else
+        {
+            MessageBox.Show("Prozor za upravljanje izdavačima još nije implementiran.", "Izdavači");
+        }
+    }
+
+    private void OtvoriAbout()
+    {
+        MessageBox.Show("Sajam knjiga, verzija 1.0", "About");
     }
 
     private void Tabovi_SelectionChanged(object sender, SelectionChangedEventArgs e)
