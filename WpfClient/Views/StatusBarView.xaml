@@ -1,0 +1,12 @@
+﻿<UserControl x:Class="Oisisi.WpfClient.Views.StatusBarView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <StatusBar>
+        <StatusBarItem DockPanel.Dock="Right">
+            <TextBlock x:Name="VrijemeText" />
+        </StatusBarItem>
+        <StatusBarItem>
+            <TextBlock x:Name="TabText" Text="Sajam knjiga" />
+        </StatusBarItem>
+    </StatusBar>
+</UserControl>
