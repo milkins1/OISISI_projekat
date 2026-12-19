@@ -45,4 +45,34 @@ public class PosetilacController
         }
         return greska;
     }
+
+    // Vraća poruku greške ili null ako je izmjena uspjela.
+    public string? Izmeni(PosetilacDTO dto)
+    {
+        Posetilac? postojeci = _posetilacService.GetById(dto.Id);
+        if (postojeci == null)
+        {
+            return "Posetilac nije pronadjen.";
+        }
+
+        Posetilac izmenjen = dto.ToModel();
+        izmenjen.ListaZeljaKnjigaIds = postojeci.ListaZeljaKnjigaIds;
+
+        string? greska = _posetilacService.Update(izmenjen);
+        if (greska == null)
+        {
+            Ucitaj();
+        }
+        return greska;
+    }
+
+    public bool Obrisi(PosetilacDTO dto)
+    {
+        bool uspeh = _posetilacService.Delete(dto.Id);
+        if (uspeh)
+        {
+            Ucitaj();
+        }
+        return uspeh;
+    }
 }

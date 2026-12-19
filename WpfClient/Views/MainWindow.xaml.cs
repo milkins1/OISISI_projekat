@@ -4,6 +4,7 @@ using System.Windows.Input;
 using Oisisi.Core.DAO;
 using Oisisi.Core.Services;
 using Oisisi.WpfClient.Controllers;
+using Oisisi.WpfClient.DTO;
 
 namespace Oisisi.WpfClient.Views;
 
@@ -18,11 +19,11 @@ public partial class MainWindow : Window
 
     private readonly PosetilacService _posetilacService;
     private readonly AdresaService _adresaService;
+    private readonly PosetilacController _posetilacController;
     private readonly PosetiociView _posetiociView;
     private readonly StatusBarView _statusBar;
     private readonly MenuBarView _menuBar;
     private readonly TabControl _tabovi;
-    private readonly PosetilacController _posetilacController;
 
     public MainWindow()
     {
@@ -56,6 +57,8 @@ public partial class MainWindow : Window
 
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Close, Zatvori_Executed));
         CommandBindings.Add(new CommandBinding(ApplicationCommands.New, Dodaj_Executed));
+        CommandBindings.Add(new CommandBinding(EditEntityCommand, Izmeni_Executed, Posetilac_CanExecute));
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.Delete, Obrisi_Executed, Posetilac_CanExecute));
     }
 
     private void Zatvori_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -74,6 +77,45 @@ public partial class MainWindow : Window
         else
         {
             MessageBox.Show("Dodavanje za ovaj tab još nije implementirano.", "Dodavanje");
+        }
+    }
+
+    // Izmjena i brisanje su aktivni samo u tabu Posetioci kad je izabran red.
+    private void Posetilac_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = _tabovi.SelectedIndex == 0 && _posetiociView.Selektovani != null;
+    }
+
+    private void Izmeni_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        PosetilacDTO? izabran = _posetiociView.Selektovani;
+        if (izabran == null)
+        {
+            return;
+        }
+
+        IzmeniPosetiocaWindow dijalog = new IzmeniPosetiocaWindow(_posetilacController, izabran);
+        dijalog.Owner = this;
+        dijalog.ShowDialog();
+    }
+
+    private void Obrisi_Executed(object sender, ExecutedRoutedEventArgs e)
+    {
+        PosetilacDTO? izabran = _posetiociView.Selektovani;
+        if (izabran == null)
+        {
+            return;
+        }
+
+        MessageBoxResult odgovor = MessageBox.Show(
+            $"Da li ste sigurni da želite da obrišete posetioca {izabran.Ime} {izabran.Prezime}?",
+            "Brisanje posetioca",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Question);
+
+        if (odgovor == MessageBoxResult.Yes)
+        {
+            _posetilacController.Obrisi(izabran);
         }
     }
 

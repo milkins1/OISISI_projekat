@@ -206,6 +206,23 @@ public class PosetilacDTO : INotifyPropertyChanged
         Status = posetilac.Status;
     }
 
+    public PosetilacDTO Kopiraj()
+    {
+        PosetilacDTO kopija = new PosetilacDTO();
+        kopija.Id = Id;
+        kopija.BrojClanskeKarte = BrojClanskeKarte;
+        kopija.Ime = Ime;
+        kopija.Prezime = Prezime;
+        kopija.DatumRodjenja = DatumRodjenja;
+        kopija.KontaktTelefon = KontaktTelefon;
+        kopija.Email = Email;
+        kopija.TrenutnaGodinaClanstva = TrenutnaGodinaClanstva;
+        kopija.AdresaId = AdresaId;
+        kopija.AdresaTekst = AdresaTekst;
+        kopija.Status = Status;
+        return kopija;
+    }
+
     // Pretvaranje DTO-a nazad u model prije poziva servisa (Vežbe 5).
     public Posetilac ToModel()
     {
