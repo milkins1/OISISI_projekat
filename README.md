@@ -103,3 +103,38 @@ U okviru Core projekta kreirani su početni fajlovi za svih šest modela, kao i 
 - Knjige su povezane sa glavnim konzolnim menijem.
 - Implementirano uskladjivanje veza knjige sa autorima i izdavačima.
 - Dodate provere obaveznih polja i nedozvoljenih znakova.
+
+## WPF prikaz posetilaca - Mihailo Pljevaljčić
+
+- Dodat `PosetilacDTO` sa `INotifyPropertyChanged`, polje `AdresaTekst` za prikaz adrese i metode `ToModel` i `Kopiraj`.
+- Dodat WPF `PosetilacController` koji drži `ObservableCollection<PosetilacDTO>` i poziva `PosetilacService` i `AdresaService`.
+- Dodat `PosetiociView` (DataGrid sa kolonama: broj članske karte, ime, prezime, adresa, status) koji se ubacuje u tab Posetioci glavnog prozora.
+
+## WPF status bar - Mihailo Pljevaljčić
+
+- Dodat `StatusBarView` koji prikazuje naziv aplikacije, naziv aktivnog taba, trenutni datum i vreme.
+- Vreme se osvežava svake sekunde pomoću `DispatcherTimer`.
+- Naziv taba se menja pri promeni taba u glavnom prozoru.
+
+## WPF menu bar - Mihailo Pljevaljčić
+
+- Dodat `MenuBarView` sa menijima File (New, Save, Open, Close), Edit (Edit, Delete) i Help (About), sa ikonicama i mnemonicima.
+- Stavke New, Edit, Delete i Close koriste iste komande kao Toolbar, pa meni i Toolbar rade isto.
+- File, Open prebacuje tabove Posetioci, Autori i Knjige.
+- Dodat prozor About (`AboutWindow`) sa verzijom aplikacije, kratkim opisom i biografijama autora.
+- Dodat prozor Izdavači (`IzdavaciWindow`) koji prikazuje listu izdavača (šifra, naziv).
+
+## WPF dodavanje, izmena i brisanje posetilaca - Mihailo Pljevaljčić
+
+- Dodat `DodajPosetiocaWindow`: modalan dijalog centriran na glavni prozor, dugme Potvrdi je onemogućeno dok sva polja nisu ispravno popunjena (provera u `PosetilacDTO.JeValidan`).
+- Dodat `IzmeniPosetiocaWindow` sa tabovima Informacije, Kupljene i Želje. Radi tab Informacije, a tabovi Kupljene i Želje biće implementirani u narednoj fazi.
+- Brisanje posetioca traži potvrdu preko MessageBox-a, a brisanjem se uklanjaju i njegove kupovine.
+- Adresa posetioca se bira iz liste postojećih adresa.
+- Izmena i brisanje su aktivni samo kad je u tabu Posetioci izabran red.
+
+## Izvori za WPF deo
+
+- DTO, `INotifyPropertyChanged` i Binding prilagođeni su prema materijalima sa vežbi 5.
+- `ObservableCollection` i prikaz u tabeli (DataGrid) prilagođeni su prema materijalima sa vežbi 6.
+- Podela na Model, View i Controller prilagođena je prema materijalima sa vežbi 7.
+- Mnemonici, MessageBox i dijalozi prilagođeni su prema materijalima sa vežbi 8.
