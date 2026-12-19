@@ -2,6 +2,11 @@
 
 namespace Oisisi.Core.Utils;
 
+public static class Storage
+{
+    public static string? DataDirectory { get; set; }
+}
+
 public class Storage<T> where T : ISerializable, new()
 {
     private readonly string _filePath;
@@ -9,7 +14,8 @@ public class Storage<T> where T : ISerializable, new()
 
     public Storage(string fileName)
     {
-        _filePath = Path.Combine("..", "..", "..", "Data", fileName);
+        string directory = Storage.DataDirectory ?? Path.Combine("..", "..", "..", "Data");
+        _filePath = Path.Combine(directory, fileName);
     }
 
     public List<T> Load()

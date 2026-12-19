@@ -1,0 +1,22 @@
+<UserControl x:Class="Oisisi.WpfClient.Views.KnjigeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Language="sr-Latn-RS">
+    <DataGrid x:Name="KnjigeGrid"
+              AutoGenerateColumns="False"
+              IsReadOnly="True"
+              SelectionMode="Single"
+              SelectionUnit="FullRow"
+              CanUserAddRows="False"
+              HeadersVisibility="Column"
+              GridLinesVisibility="Horizontal"
+              ItemsSource="{Binding Knjige}">
+        <DataGrid.Columns>
+            <DataGridTextColumn Header="ISBN" Binding="{Binding Isbn}" Width="*" />
+            <DataGridTextColumn Header="Naziv" Binding="{Binding Naziv}" Width="2*" />
+            <DataGridTextColumn Header="Cena" Binding="{Binding Cena}" Width="*" />
+            <DataGridTextColumn Header="Godina izdanja" Binding="{Binding GodinaIzdanja}" Width="*" />
+            <DataGridTextColumn Header="Žanr" Binding="{Binding Zanr}" Width="*" />
+        </DataGrid.Columns>
+    </DataGrid>
+</UserControl>

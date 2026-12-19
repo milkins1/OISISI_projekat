@@ -21,6 +21,8 @@ public partial class MainWindow : Window
     private readonly AdresaService _adresaService;
     private readonly PosetilacController _posetilacController;
     private readonly PosetiociView _posetiociView;
+    private readonly KnjigaController _knjigaController;
+    private readonly KnjigeView _knjigeView;
     private readonly StatusBarView _statusBar;
     private readonly MenuBarView _menuBar;
     private readonly TabControl _tabovi;
@@ -35,6 +37,8 @@ public partial class MainWindow : Window
         KupovinaDao kupovinaDao = new KupovinaDao();
         AdresaDao adresaDao = new AdresaDao();
         AutorDao autorDao = new AutorDao();
+        IzdavacDao izdavacDao = new IzdavacDao();
+        KnjigaDao knjigaDao = new KnjigaDao();
 
         _posetilacService = new PosetilacService(posetilacDao, kupovinaDao);
         _adresaService = new AdresaService(adresaDao, autorDao, posetilacDao);
@@ -42,6 +46,13 @@ public partial class MainWindow : Window
         _posetilacController = new PosetilacController(_posetilacService, _adresaService);
         _posetiociView = new PosetiociView(_posetilacController);
         PosetiociTabelaPlaceholder.Content = _posetiociView;
+
+        KnjigaService knjigaService = new KnjigaService(knjigaDao, autorDao, izdavacDao, kupovinaDao, posetilacDao);
+        AutorService autorService = new AutorService(autorDao, adresaDao, izdavacDao);
+        IzdavacService izdavacService = new IzdavacService(izdavacDao);
+        _knjigaController = new KnjigaController(knjigaService, autorService, izdavacService);
+        _knjigeView = new KnjigeView(_knjigaController);
+        KnjigeTabelaPlaceholder.Content = _knjigeView;
 
         _tabovi = (TabControl)PosetiociTab.Parent;
         _tabovi.SelectionChanged += Tabovi_SelectionChanged;
@@ -56,9 +67,14 @@ public partial class MainWindow : Window
         MenuPlaceholder.Content = _menuBar;
 
         CommandBindings.Add(new CommandBinding(ApplicationCommands.Close, Zatvori_Executed));
-        CommandBindings.Add(new CommandBinding(ApplicationCommands.New, Dodaj_Executed));
-        CommandBindings.Add(new CommandBinding(EditEntityCommand, Izmeni_Executed, Posetilac_CanExecute));
-        CommandBindings.Add(new CommandBinding(ApplicationCommands.Delete, Obrisi_Executed, Posetilac_CanExecute));
+        CommandBindings.Add(new CommandBinding(ApplicationCommands.New, Dodaj_Executed, Dodaj_CanExecute));
+        CommandBindings.Add(new CommandBinding(EditEntityCommand, Izmeni_Executed, IzabraniRed_CanExecute));
+
+        // Obradi brisanje entiteta pre nego što DataGrid presretne komandu Delete.
+        CommandBinding brisanje = new CommandBinding(ApplicationCommands.Delete, Obrisi_Executed, IzabraniRed_CanExecute);
+        brisanje.PreviewCanExecute += IzabraniRed_CanExecute;
+        brisanje.PreviewExecuted += Obrisi_Executed;
+        CommandBindings.Add(brisanje);
     }
 
     private void Zatvori_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -68,54 +84,83 @@ public partial class MainWindow : Window
 
     private void Dodaj_Executed(object sender, ExecutedRoutedEventArgs e)
     {
-        if (_tabovi.SelectedIndex == 0)
+        if (_tabovi.SelectedItem == PosetiociTab)
         {
-            DodajPosetiocaWindow dijalog = new DodajPosetiocaWindow(_posetilacController);
-            dijalog.Owner = this;
+            DodajPosetiocaWindow dijalog = new DodajPosetiocaWindow(_posetilacController) { Owner = this };
             dijalog.ShowDialog();
         }
-        else
+        else if (_tabovi.SelectedItem == KnjigeTab)
         {
-            MessageBox.Show("Dodavanje za ovaj tab još nije implementirano.", "Dodavanje");
+            KnjigaWindow dijalog = new KnjigaWindow(_knjigaController) { Owner = this };
+            dijalog.ShowDialog();
         }
     }
 
-    // Izmjena i brisanje su aktivni samo u tabu Posetioci kad je izabran red.
-    private void Posetilac_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+    private void Dodaj_CanExecute(object sender, CanExecuteRoutedEventArgs e)
     {
-        e.CanExecute = _tabovi.SelectedIndex == 0 && _posetiociView.Selektovani != null;
+        e.CanExecute = _tabovi.SelectedItem == PosetiociTab || _tabovi.SelectedItem == KnjigeTab;
+    }
+
+    private void IzabraniRed_CanExecute(object sender, CanExecuteRoutedEventArgs e)
+    {
+        e.CanExecute = (_tabovi.SelectedItem == PosetiociTab && _posetiociView.Selektovani != null) ||
+                       (_tabovi.SelectedItem == KnjigeTab && _knjigeView.Selektovana != null);
     }
 
     private void Izmeni_Executed(object sender, ExecutedRoutedEventArgs e)
     {
-        PosetilacDTO? izabran = _posetiociView.Selektovani;
-        if (izabran == null)
+        if (_tabovi.SelectedItem == PosetiociTab && _posetiociView.Selektovani is PosetilacDTO posetilac)
         {
-            return;
+            IzmeniPosetiocaWindow dijalog = new IzmeniPosetiocaWindow(_posetilacController, posetilac) { Owner = this };
+            dijalog.ShowDialog();
         }
-
-        IzmeniPosetiocaWindow dijalog = new IzmeniPosetiocaWindow(_posetilacController, izabran);
-        dijalog.Owner = this;
-        dijalog.ShowDialog();
+        else if (_tabovi.SelectedItem == KnjigeTab && _knjigeView.Selektovana is KnjigaDTO knjiga)
+        {
+            KnjigaWindow dijalog = new KnjigaWindow(_knjigaController, knjiga) { Owner = this };
+            dijalog.ShowDialog();
+        }
     }
 
     private void Obrisi_Executed(object sender, ExecutedRoutedEventArgs e)
     {
-        PosetilacDTO? izabran = _posetiociView.Selektovani;
-        if (izabran == null)
+        if (_tabovi.SelectedItem == PosetiociTab && _posetiociView.Selektovani is PosetilacDTO posetilac)
         {
-            return;
+            ObrisiPosetioca(posetilac);
         }
+        else if (_tabovi.SelectedItem == KnjigeTab && _knjigeView.Selektovana is KnjigaDTO knjiga)
+        {
+            ObrisiKnjigu(knjiga);
+        }
+    }
 
+    private void ObrisiPosetioca(PosetilacDTO posetilac)
+    {
         MessageBoxResult odgovor = MessageBox.Show(
-            $"Da li ste sigurni da želite da obrišete posetioca {izabran.Ime} {izabran.Prezime}?",
+            $"Da li ste sigurni da želite da obrišete posetioca {posetilac.Ime} {posetilac.Prezime}?",
             "Brisanje posetioca",
             MessageBoxButton.YesNo,
             MessageBoxImage.Question);
 
         if (odgovor == MessageBoxResult.Yes)
         {
-            _posetilacController.Obrisi(izabran);
+            _posetilacController.Obrisi(posetilac);
+        }
+    }
+
+    private void ObrisiKnjigu(KnjigaDTO knjiga)
+    {
+        MessageBoxResult odgovor = MessageBox.Show(this,
+            $"Da li ste sigurni da želite da obrišete knjigu „{knjiga.Naziv}“?\n" +
+            "Biće uklonjene i njene kupovine i stavke sa lista želja.",
+            "Brisanje knjige", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+
+        if (odgovor == MessageBoxResult.Yes)
+        {
+            string? greska = _knjigaController.Obrisi(knjiga);
+            if (greska != null)
+            {
+                MessageBox.Show(this, greska, "Greška", MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
     }
 
@@ -140,6 +185,8 @@ public partial class MainWindow : Window
 
     private void Tabovi_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        CommandManager.InvalidateRequerySuggested();
+
         // Događaj iz tabele (DataGrid) "curi" do TabControl-a, pa ga ovdje preskačemo.
         if (e.OriginalSource != sender)
         {

@@ -30,6 +30,11 @@ public class KnjigaService
         return _knjigaDao.GetById(id);
     }
 
+    public string? ValidirajZaCuvanje(Knjiga knjiga)
+    {
+        return Validiraj(knjiga, knjiga.Id);
+    }
+
     public string? Add(Knjiga knjiga)
     {
         string? greska = Validiraj(knjiga);
