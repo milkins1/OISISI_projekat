@@ -14,37 +14,16 @@ public partial class App : Application
 
     private static string PronadjiDirektorijumPodataka()
     {
-        string prethodniPodaci = Path.GetFullPath(Path.Combine("..", "..", "..", "Data"));
-
         for (DirectoryInfo? direktorijum = new(AppContext.BaseDirectory);
              direktorijum != null;
              direktorijum = direktorijum.Parent)
         {
-            if (!File.Exists(Path.Combine(direktorijum.FullName, "OISISI.sln")))
+            if (File.Exists(Path.Combine(direktorijum.FullName, "OISISI.sln")))
             {
-                continue;
+                return Path.Combine(direktorijum.FullName, "WpfClient", "Data");
             }
-
-            string wpfPodaci = Path.Combine(direktorijum.FullName, "WpfClient", "Data");
-            if (ImaPodatke(wpfPodaci))
-            {
-                return wpfPodaci;
-            }
-
-            return ImaPodatke(prethodniPodaci)
-                ? prethodniPodaci
-                : Path.Combine(direktorijum.FullName, "ConsoleClient", "Data");
         }
 
-        return ImaPodatke(prethodniPodaci)
-            ? prethodniPodaci
-            : Path.Combine(AppContext.BaseDirectory, "Data");
-    }
-
-    private static bool ImaPodatke(string direktorijum)
-    {
-        string[] datoteke = ["adrese.txt", "autori.txt", "izdavaci.txt", "knjige.txt", "kupovine.txt", "posetioci.txt"];
-        return datoteke.Select(ime => new FileInfo(Path.Combine(direktorijum, ime)))
-            .Any(datoteka => datoteka.Exists && datoteka.Length > 0);
+        return Path.Combine(AppContext.BaseDirectory, "Data");
     }
 }
