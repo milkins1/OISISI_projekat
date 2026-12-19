@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly PosetiociView _posetiociView;
     private readonly KnjigaController _knjigaController;
     private readonly KnjigeView _knjigeView;
+    private readonly IzdavacService _izdavacService;
     private readonly StatusBarView _statusBar;
     private readonly MenuBarView _menuBar;
     private readonly TabControl _tabovi;
@@ -49,8 +50,8 @@ public partial class MainWindow : Window
 
         KnjigaService knjigaService = new KnjigaService(knjigaDao, autorDao, izdavacDao, kupovinaDao, posetilacDao);
         AutorService autorService = new AutorService(autorDao, adresaDao, izdavacDao);
-        IzdavacService izdavacService = new IzdavacService(izdavacDao);
-        _knjigaController = new KnjigaController(knjigaService, autorService, izdavacService);
+        _izdavacService = new IzdavacService(izdavacDao);
+        _knjigaController = new KnjigaController(knjigaService, autorService, _izdavacService);
         _knjigeView = new KnjigeView(_knjigaController);
         KnjigeTabelaPlaceholder.Content = _knjigeView;
 
@@ -172,7 +173,9 @@ public partial class MainWindow : Window
         }
         else
         {
-            MessageBox.Show("Prozor za upravljanje izdavačima još nije implementiran.", "Izdavači");
+            IzdavaciWindow prozor = new IzdavaciWindow(_izdavacService);
+            prozor.Owner = this;
+            prozor.ShowDialog();
         }
     }
 
