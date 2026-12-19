@@ -133,7 +133,9 @@ public partial class MainWindow : Window
 
     private void OtvoriAbout()
     {
-        MessageBox.Show("Sajam knjiga, verzija 1.0", "About");
+        AboutWindow prozor = new AboutWindow();
+        prozor.Owner = this;
+        prozor.ShowDialog();
     }
 
     private void Tabovi_SelectionChanged(object sender, SelectionChangedEventArgs e)
