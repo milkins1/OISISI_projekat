@@ -77,7 +77,9 @@
                 <ContentControl x:Name="PosetiociTabelaPlaceholder" />
             </TabItem>
             <TabItem x:Name="AutoriTab" Header="Autori" />
-            <TabItem x:Name="KnjigeTab" Header="Knjige" />
+            <TabItem x:Name="KnjigeTab" Header="Knjige">
+                <ContentControl x:Name="KnjigeTabelaPlaceholder" />
+            </TabItem>
         </TabControl>
     </DockPanel>
 </Window>

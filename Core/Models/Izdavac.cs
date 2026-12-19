@@ -36,10 +36,7 @@ public class Izdavac : ISerializable
         Sifra = values[1];
         Naziv = values[2];
 
-        if (string.IsNullOrEmpty(values[3]))
-        {
-            SefAutorId = null;
-        }
+        SefAutorId = string.IsNullOrEmpty(values[3]) ? null : int.Parse(values[3]);
 
         AutoriIds = ParseIds(values[4]);
         KnjigeIds = ParseIds(values[5]);
