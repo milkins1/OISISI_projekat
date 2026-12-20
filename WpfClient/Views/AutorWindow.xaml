@@ -1,0 +1,90 @@
+<Window x:Class="Oisisi.WpfClient.Views.AutorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Language="sr-Latn-RS"
+        Width="460" SizeToContent="Height" ResizeMode="NoResize"
+        WindowStartupLocation="CenterOwner" ShowInTaskbar="False" Loaded="Unos_Promenjen">
+    <!-- Po uzoru na AddVehicle iz primera ValidationExample sa vežbe 8 prilagođen je raspored polja obrasca za autore. -->
+    <Grid Margin="20" TextBoxBase.TextChanged="Unos_Promenjen"
+          FocusManager.FocusedElement="{Binding ElementName=ImeTextBox}">
+        <Grid.Resources>
+            <Style TargetType="Label">
+                <Setter Property="Margin" Value="0,0,12,6" />
+                <Setter Property="Padding" Value="0,4" />
+            </Style>
+            <Style TargetType="TextBox">
+                <Setter Property="Margin" Value="0,0,0,6" />
+                <Setter Property="MinHeight" Value="24" />
+                <Setter Property="VerticalContentAlignment" Value="Center" />
+            </Style>
+        </Grid.Resources>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <Label Grid.Row="0" Content="_Ime" Target="{Binding ElementName=ImeTextBox}" />
+        <TextBox x:Name="ImeTextBox" Grid.Row="0" Grid.Column="1" Text="{Binding Ime, Mode=OneTime}" />
+
+        <Label Grid.Row="1" Content="_Prezime" Target="{Binding ElementName=PrezimeTextBox}" />
+        <TextBox x:Name="PrezimeTextBox" Grid.Row="1" Grid.Column="1" Text="{Binding Prezime, Mode=OneTime}" />
+
+        <Label Grid.Row="2" Content="_Datum rođenja" Target="{Binding ElementName=DatumRodjenjaPicker}" />
+        <DatePicker x:Name="DatumRodjenjaPicker" Grid.Row="2" Grid.Column="1" Margin="0,0,0,6"
+                    SelectedDateChanged="Unos_Promenjen" />
+
+        <Label Grid.Row="3" Content="_Adresa" Target="{Binding ElementName=AdresaComboBox}" />
+        <ComboBox x:Name="AdresaComboBox" Grid.Row="3" Grid.Column="1" Margin="0,0,0,6" MinHeight="24"
+                  SelectedValuePath="Id" SelectionChanged="Unos_Promenjen">
+            <ComboBox.ItemTemplate>
+                <DataTemplate>
+                    <TextBlock>
+                        <TextBlock.Text>
+                            <MultiBinding StringFormat="{}{0} {1}, {2}, {3}">
+                                <Binding Path="Ulica" />
+                                <Binding Path="Broj" />
+                                <Binding Path="Grad" />
+                                <Binding Path="Drzava" />
+                            </MultiBinding>
+                        </TextBlock.Text>
+                    </TextBlock>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+
+        <Label Grid.Row="4" Content="_Telefon" Target="{Binding ElementName=TelefonTextBox}" />
+        <TextBox x:Name="TelefonTextBox" Grid.Row="4" Grid.Column="1" Text="{Binding KontaktTelefon, Mode=OneTime}" />
+
+        <Label Grid.Row="5" Content="_E-mail" Target="{Binding ElementName=EmailTextBox}" />
+        <TextBox x:Name="EmailTextBox" Grid.Row="5" Grid.Column="1" Text="{Binding Email, Mode=OneTime}" />
+
+        <Label Grid.Row="6" Content="_Broj lične karte" Target="{Binding ElementName=BrojLicneKarteTextBox}" />
+        <TextBox x:Name="BrojLicneKarteTextBox" Grid.Row="6" Grid.Column="1"
+                 Text="{Binding BrojLicneKarte, Mode=OneTime}" />
+
+        <Label Grid.Row="7" Content="_Godine iskustva" Target="{Binding ElementName=GodineIskustvaTextBox}" />
+        <TextBox x:Name="GodineIskustvaTextBox" Grid.Row="7" Grid.Column="1"
+                 Text="{Binding GodineIskustva, Mode=OneTime}" />
+
+        <TextBlock x:Name="GreskaText" Grid.Row="8" Grid.ColumnSpan="2" Margin="0,10,0,0"
+                   MinHeight="30" TextWrapping="Wrap" Foreground="Firebrick" />
+
+        <StackPanel Grid.Row="9" Grid.ColumnSpan="2" HorizontalAlignment="Right" Orientation="Horizontal">
+            <Button Content="Odustani" IsCancel="True" MinWidth="85" MinHeight="26" />
+            <Button x:Name="PotvrdiButton" Content="Potvrdi" IsDefault="True" IsEnabled="False"
+                    Click="Potvrdi_Click" Margin="8,0,0,0" MinWidth="85" MinHeight="26" />
+        </StackPanel>
+    </Grid>
+</Window>

@@ -21,6 +21,8 @@ public partial class MainWindow : Window
     private readonly AdresaService _adresaService;
     private readonly PosetilacController _posetilacController;
     private readonly PosetiociView _posetiociView;
+    private readonly AutorController _autorController;
+    private readonly AutoriView _autoriView;
     private readonly KnjigaController _knjigaController;
     private readonly KnjigeView _knjigeView;
     private readonly IzdavacService _izdavacService;
@@ -49,7 +51,11 @@ public partial class MainWindow : Window
         PosetiociTabelaPlaceholder.Content = _posetiociView;
 
         KnjigaService knjigaService = new KnjigaService(knjigaDao, autorDao, izdavacDao, kupovinaDao, posetilacDao);
-        AutorService autorService = new AutorService(autorDao, adresaDao, izdavacDao);
+        AutorService autorService = new AutorService(autorDao, adresaDao, izdavacDao, knjigaDao);
+        _autorController = new AutorController(autorService, _adresaService);
+        _autoriView = new AutoriView(_autorController);
+        AutoriTabelaPlaceholder.Content = _autoriView;
+
         _izdavacService = new IzdavacService(izdavacDao);
         _knjigaController = new KnjigaController(knjigaService, autorService, _izdavacService);
         _knjigeView = new KnjigeView(_knjigaController);
@@ -95,17 +101,23 @@ public partial class MainWindow : Window
             KnjigaWindow dijalog = new KnjigaWindow(_knjigaController) { Owner = this };
             dijalog.ShowDialog();
         }
+        else if (_tabovi.SelectedItem == AutoriTab)
+        {
+            AutorWindow dijalog = new AutorWindow(_autorController) { Owner = this };
+            dijalog.ShowDialog();
+        }
     }
 
     private void Dodaj_CanExecute(object sender, CanExecuteRoutedEventArgs e)
     {
-        e.CanExecute = _tabovi.SelectedItem == PosetiociTab || _tabovi.SelectedItem == KnjigeTab;
+        e.CanExecute = _tabovi.SelectedItem == PosetiociTab || _tabovi.SelectedItem == KnjigeTab || _tabovi.SelectedItem == AutoriTab;
     }
 
     private void IzabraniRed_CanExecute(object sender, CanExecuteRoutedEventArgs e)
     {
         e.CanExecute = (_tabovi.SelectedItem == PosetiociTab && _posetiociView.Selektovani != null) ||
-                       (_tabovi.SelectedItem == KnjigeTab && _knjigeView.Selektovana != null);
+                       (_tabovi.SelectedItem == KnjigeTab && _knjigeView.Selektovana != null) ||
+                       (_tabovi.SelectedItem == AutoriTab && _autoriView.Selektovani != null);
     }
 
     private void Izmeni_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -120,6 +132,11 @@ public partial class MainWindow : Window
             KnjigaWindow dijalog = new KnjigaWindow(_knjigaController, knjiga) { Owner = this };
             dijalog.ShowDialog();
         }
+        else if (_tabovi.SelectedItem == AutoriTab && _autoriView.Selektovani is AutorDTO autor)
+        {
+            AutorWindow dijalog = new AutorWindow(_autorController, autor) { Owner = this };
+            dijalog.ShowDialog();
+        }
     }
 
     private void Obrisi_Executed(object sender, ExecutedRoutedEventArgs e)
@@ -131,6 +148,22 @@ public partial class MainWindow : Window
         else if (_tabovi.SelectedItem == KnjigeTab && _knjigeView.Selektovana is KnjigaDTO knjiga)
         {
             ObrisiKnjigu(knjiga);
+        }
+        else if (_tabovi.SelectedItem == AutoriTab && _autoriView.Selektovani is AutorDTO autor)
+        {
+            ObrisiAutora(autor);
+        }
+    }
+
+    private void ObrisiAutora(AutorDTO autor)
+    {
+        MessageBoxResult odgovor = MessageBox.Show(this,
+            $"Da li ste sigurni da želite da obrišete autora {autor.Ime} {autor.Prezime}?",
+            "Brisanje autora", MessageBoxButton.YesNo, MessageBoxImage.Question, MessageBoxResult.No);
+
+        if (odgovor == MessageBoxResult.Yes && _autorController.Obrisi(autor) is string greska)
+        {
+            MessageBox.Show(this, greska, "Brisanje autora nije moguće", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 
