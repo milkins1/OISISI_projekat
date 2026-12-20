@@ -18,6 +18,7 @@ public sealed class KnjigaController
         _knjigaService = knjigaService;
         _autorService = autorService;
         _izdavacService = izdavacService;
+        _knjigaService.KnjigePromenjene += Ucitaj;
         Ucitaj();
     }
 
@@ -29,22 +30,12 @@ public sealed class KnjigaController
 
     public string? Sacuvaj(Knjiga knjiga)
     {
-        string? greska = knjiga.Id == 0 ? _knjigaService.Add(knjiga) : _knjigaService.Update(knjiga);
-        if (greska == null)
-        {
-            Ucitaj();
-        }
-        return greska;
+        return knjiga.Id == 0 ? _knjigaService.Add(knjiga) : _knjigaService.Update(knjiga);
     }
 
     public string? Obrisi(KnjigaDTO knjiga)
     {
-        string? greska = _knjigaService.Delete(knjiga.Id);
-        if (greska == null)
-        {
-            Ucitaj();
-        }
-        return greska;
+        return _knjigaService.Delete(knjiga.Id);
     }
 
     private void Ucitaj()

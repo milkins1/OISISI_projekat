@@ -11,6 +11,9 @@ public class KnjigaService
     private readonly IKupovinaDao _kupovinaDao;
     private readonly IPosetilacDao _posetilacDao;
 
+    // Po uzoru na Subject iz primera MVCExample sa vežbe 7, prikaz dobija obaveštenje nakon upisa knjige i njenih veza.
+    public event Action? KnjigePromenjene;
+
     public KnjigaService( IKnjigaDao knjigaDao, IAutorDao autorDao, IIzdavacDao izdavacDao, IKupovinaDao kupovinaDao, IPosetilacDao posetilacDao)
     {
         _knjigaDao = knjigaDao;
@@ -52,6 +55,7 @@ public class KnjigaService
             knjiga.AutoriIds,
             new List<int> { knjiga.IzdavacId });
 
+        KnjigePromenjene?.Invoke();
         return null;
     }
 
@@ -87,6 +91,7 @@ public class KnjigaService
         }
 
         UskladiVeze(autoriIds, izdavaciIds);
+        KnjigePromenjene?.Invoke();
         return null;
     }
 
@@ -128,6 +133,7 @@ public class KnjigaService
             knjiga.AutoriIds,
             new List<int> { knjiga.IzdavacId });
 
+        KnjigePromenjene?.Invoke();
         return null;
     }
 

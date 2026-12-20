@@ -9,12 +9,17 @@ public class AutorService
     private readonly IAutorDao _autorDao;
     private readonly IAdresaDao _adresaDao;
     private readonly IIzdavacDao _izdavacDao;
+    private readonly IKnjigaDao? _knjigaDao;
 
-    public AutorService(IAutorDao autorDao, IAdresaDao adresaDao, IIzdavacDao izdavacDao)
+    // Na osnovu Subject-a iz primera MVCExample sa vežbe 7 prilagođeno je obaveštavanje posmatrača posle upisa autora.
+    public event Action? AutoriPromenjeni;
+
+    public AutorService(IAutorDao autorDao, IAdresaDao adresaDao, IIzdavacDao izdavacDao, IKnjigaDao? knjigaDao = null)
     {
         _autorDao = autorDao;
         _adresaDao = adresaDao;
         _izdavacDao = izdavacDao;
+        _knjigaDao = knjigaDao;
     }
 
     public List<Autor> GetAll()
@@ -27,6 +32,11 @@ public class AutorService
         return _autorDao.GetById(id);
     }
 
+    public string? ValidirajZaCuvanje(Autor autor)
+    {
+        return Validiraj(autor, autor.Id);
+    }
+
     public string? Add(Autor autor)
     {
         string? greska = Validiraj(autor);
@@ -37,6 +47,7 @@ public class AutorService
         }
 
         _autorDao.Add(autor);
+        AutoriPromenjeni?.Invoke();
         return null;
     }
 
@@ -59,6 +70,7 @@ public class AutorService
             return "Autor nije pronadjen.";
         }
 
+        AutoriPromenjeni?.Invoke();
         return null;
     }
 
@@ -72,7 +84,8 @@ public class AutorService
             return "Autor nije pronadjen.";
         }
 
-        if (autor.KnjigeIds.Count > 0)
+        if (autor.KnjigeIds.Count > 0 ||
+            _knjigaDao?.GetAll().Any(knjiga => knjiga.AutoriIds.Contains(id)) == true)
         {
             return "Autor ima povezane knjige i ne moze biti obrisan.";
         }
@@ -90,6 +103,7 @@ public class AutorService
             return "Autor nije pronadjen.";
         }
 
+        AutoriPromenjeni?.Invoke();
         return null;
     }
 
