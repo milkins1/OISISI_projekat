@@ -132,6 +132,14 @@ U okviru Core projekta kreirani su početni fajlovi za svih šest modela, kao i 
 - Adresa posetioca se bira iz liste postojećih adresa.
 - Izmena i brisanje su aktivni samo kad je u tabu Posetioci izabran red.
 
+## WPF glavni prozor, autori i knjige - Mile Ivanić
+
+- Implementirani glavni WPF prozor i Toolbar. Komande za dodavanje, izmenu i brisanje rade prema aktivnom tabu.
+- Implementirani i provereni prikaz, dodavanje, izmena i brisanje autora. Brisanje traži potvrdu, a servis sprečava brisanje autora povezanog sa knjigom ili izdavačem.
+- Implementirani prikaz knjiga i brisanje uz potvrdu. Brisanjem se uklanjaju povezane kupovine i stavke sa lista želja.
+- Dodati WPF kontroleri i DTO klase za Autore i Knjige. Tabele se osvežavaju preko Observer obrasca nakon uspešnog upisa.
+- Funkcionalnosti su ručno proverene u WPF-u na kopiji CSV podataka.
+
 ## Izvori za WPF deo
 
 - DTO, `INotifyPropertyChanged` i Binding prilagođeni su prema materijalima sa vežbi 5.
