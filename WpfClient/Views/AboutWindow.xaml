@@ -17,11 +17,11 @@
 
         <TextBlock Text="Mihailo Pljevaljčić" FontWeight="SemiBold" />
         <TextBlock TextWrapping="Wrap" Margin="0,0,0,8"
-                   Text="Student treće godine Računarstva i automatike na Fakultetu tehničkih nauka u Novom Sadu. Interesuje se za razvoj desktop aplikacija u tehnologijama C# i WPF" />
+                   Text="Student treće godine Računarstva i automatike na Fakultetu tehničkih nauka u Novom Sadu. Interesovanja: razvoj desktop aplikacija u tehnologijama C# i WPF." />
 
         <TextBlock Text="Mile Ivanić" FontWeight="SemiBold" />
         <TextBlock TextWrapping="Wrap"
-                   Text="[Ovdje Mile upisuje svoju kratku biografiju.]" />
+                   Text="Student treće godine Računarstva i automatike na Fakultetu tehničkih nauka u Novom Sadu. Interesuje se za razvoj softvera i rad sa bazama podataka." />
 
         <Button Content="Zatvori" IsCancel="True" IsDefault="True"
                 HorizontalAlignment="Right" MinWidth="80" Margin="0,16,0,0" />
